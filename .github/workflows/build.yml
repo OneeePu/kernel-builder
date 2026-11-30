@@ -25,13 +25,13 @@ on:
         type: boolean
         default: true
       ksu_ref:
-        description: "Ref KernelSU Next (auto mengikuti versi kernel)"
+        description: "Ref KernelSU Next (GKI 5.15: latest tagged version)"
         type: choice
-        default: "auto"
+        default: "latest"
         options:
-          - auto
-          - next
-          - legacy
+          - latest
+          - stable
+          - dev
       bbg:
         description: "Aktifkan Baseband-guard (BBG)?"
         type: boolean
@@ -108,7 +108,8 @@ jobs:
         env:
           DEFCONFIG: ${{ inputs.defconfig == 'custom' && inputs.defconfig_custom || inputs.defconfig }}
           ENABLE_KSU: ${{ inputs.ksu }}
-          KSU_BRANCH: ${{ inputs.ksu_ref }}
+          KSU_MODE: "builtin"
+          KSU_REF: ${{ inputs.ksu_ref }}
           ENABLE_THINLTO: ${{ inputs.thinlto }}
           CLEAN_BUILD: ${{ inputs.clean_build }}
           CLEAN_CCACHE: ${{ inputs.clean_ccache }}
