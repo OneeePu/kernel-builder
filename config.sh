@@ -34,7 +34,8 @@ KSU_SETUP_URL="https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/nex
 
 # Toolchain
 TC_DIR="$ROOT/toolchain"
-ANTMAN_URL="https://raw.githubusercontent.com/Neutron-Toolchains/antman/main/antman"
+CLANG_VER="${CLANG_VER:-06092026}"
+CLANG_URL="${CLANG_URL:-https://github.com/Neutron-Toolchains/clang-build-catalogue/releases/download/${CLANG_VER}/neutron-clang-${CLANG_VER}.tar.zst}"
 
 # AnyKernel3
 AK3_REPO="https://github.com/osm0sis/AnyKernel3"
