@@ -1,26 +1,30 @@
 #!/usr/bin/env bash
 # ===== Package ke AnyKernel3 =====
 package_zip() {
-  local image boot dtb_dir zip_name
+  local image zip_name
   image="$(find_image)"
-  boot="$OUT/arch/$ARCH/boot"
-  log "Image: $image"
+  log "Kernel image: $image"
 
   rm -rf "$AK3_DIR"
   git clone --depth=1 "$AK3_REPO" "$AK3_DIR"
-  cp "$image" "$AK3_DIR/"
 
-  # DTB (hanya jika Image belum berisi dtb)
-  dtb_dir="$boot/dts/vendor/qcom"
-  [ -d "$dtb_dir" ] || dtb_dir="$boot/dts/qcom"
-  if [ "$(basename "$image")" != "Image.gz-dtb" ] && ls "$dtb_dir"/*.dtb >/dev/null 2>&1; then
-    cat "$dtb_dir"/*.dtb > "$AK3_DIR/dtb"
-  fi
-  [ -f "$boot/dtbo.img" ] && cp "$boot/dtbo.img" "$AK3_DIR/"
+  # Hanya Image atau Image.gz yang disalin; nama file dipertahankan.
+  # DTB, DTBO, Image.gz-dtb, dan artefak lain tidak dimasukkan ke ZIP.
+  rm -f "$AK3_DIR"/Image "$AK3_DIR"/Image.gz "$AK3_DIR"/Image.gz-dtb \\
+        "$AK3_DIR"/dtb "$AK3_DIR"/dtbo.img "$AK3_DIR"/*.dtb
+  install -m 0644 "$image" "$AK3_DIR/$(basename "$image")"
 
   # anykernel.sh khusus device
   cp "$AK3_TEMPLATE" "$AK3_DIR/anykernel.sh"
   sed -i "s|^kernel.string=.*|kernel.string=$KERNEL_NAME for $DEVICE_LABEL ($DATE)|" "$AK3_DIR/anykernel.sh"
+
+  # Device sapphire memakai boot header v4 tanpa ramdisk.
+  # Pastikan installer menggunakan mode kernel-only (tanpa unpack ramdisk).
+  grep -q '^split_boot;$' "$AK3_DIR/anykernel.sh" || die "AnyKernel harus memakai split_boot"
+  grep -q '^flash_boot;$' "$AK3_DIR/anykernel.sh" || die "AnyKernel harus memakai flash_boot"
+  if grep -Eq '^(dump_boot|write_boot);$' "$AK3_DIR/anykernel.sh"; then
+    die "AnyKernel template masih mencoba unpack/repack ramdisk"
+  fi
 
   mkdir -p "$ZIP_DIR"
   zip_name="${KERNEL_NAME}-${DEVICE}-${DATE}.zip"
@@ -42,11 +46,15 @@ need = [
     "tools/ak3-core.sh",
 ]
 missing = [n for n in need if n not in names]
-if not any(n in names for n in ("Image", "Image.gz", "Image.gz-dtb")):
-    missing.append("Image / Image.gz / Image.gz-dtb")
+if not ({"Image", "Image.gz"} & names):
+    missing.append("Image atau Image.gz")
+for n in names:
+    base = n.rsplit("/", 1)[-1]
+    if base in ("Image.gz-dtb", "dtb", "dtbo.img") or base.endswith(".dtb"):
+        missing.append("file terlarang: " + n)
 if missing:
     print("xx Zip tidak valid, file hilang: " + ", ".join(missing))
     sys.exit(1)
-print(">> Zip valid: struktur AnyKernel3 lengkap (%d file)" % len(names))
+print(">> Zip valid: AnyKernel3 + Image atau Image.gz; DTB/DTBO tidak disertakan (%d file)" % len(names))
 PYV
 }

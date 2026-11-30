@@ -29,7 +29,7 @@ DS_MODE="${DS_MODE:-auto}"   # auto | non-gki | gki
 DS_FRAGMENT="$ROOT/configs/droidspaces.config"
 
 # KernelSU Next (auto: kernel >= 5.4 pakai branch default, lebih lama pakai legacy)
-KSU_BRANCH="${KSU_BRANCH:-next}"
+KSU_BRANCH="${KSU_BRANCH:-auto}"   # auto | next | legacy
 KSU_SETUP_URL="https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/next/kernel/setup.sh"
 
 # Toolchain
@@ -46,4 +46,4 @@ AK3_TEMPLATE="$ROOT/anykernel/anykernel.sh"
 ZIP_DIR="$ROOT/out_zip"
 LOG="$ROOT/build.log"
 JOBS="$(nproc --all)"
-DATE="$(date +%Y%m%d-%H%M)"
+DATE="$(TZ=Asia/Jakarta date +%Y%m%d-%H%M)"

@@ -28,7 +28,14 @@ apply_extra_config() {
   # --- KernelSU Next ---
   if [ "$ENABLE_KSU" = "true" ]; then
     log "Config: KernelSU Next (kprobe hooks)"
-    "$sc" --file "$cfg" -e KSU -e KPROBES -e KPROBE_EVENTS -e KSU_KPROBE_HOOKS
+    # KernelSU Next kprobe hook configuration (upstream integration guide).
+    ksu_args=(-e KSU -e KPROBES -e KPROBE_EVENTS -e KSU_KPROBE_HOOKS)
+    # HAVE_KPROBES exists only on some kernel trees; enable it when defined.
+    if grep -RqsE '^[[:space:]]*config HAVE_KPROBES([[:space:]]|$)' \
+        "$KERNEL_DIR/arch" "$KERNEL_DIR/kernel" "$KERNEL_DIR/drivers"; then
+      ksu_args+=(-e HAVE_KPROBES)
+    fi
+    "$sc" --file "$cfg" "${ksu_args[@]}"
     changed=1
   fi
 
@@ -69,8 +76,10 @@ apply_extra_config() {
 
   # ===== Verifikasi =====
   if [ "$ENABLE_KSU" = "true" ]; then
-    grep -q "^CONFIG_KSU=y" "$cfg" || die "CONFIG_KSU tidak aktif setelah olddefconfig"
-    log "KernelSU Next aktif"
+    for opt in KSU KPROBES KPROBE_EVENTS KSU_KPROBE_HOOKS; do
+      grep -q "^CONFIG_${opt}=y" "$cfg" || die "CONFIG_${opt} tidak aktif setelah olddefconfig"
+    done
+    log "KernelSU Next aktif dengan kprobe hooks"
   fi
 
   if [ "$ENABLE_BBG" = "true" ]; then

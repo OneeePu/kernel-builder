@@ -45,9 +45,9 @@ compile_kernel() {
 }
 
 find_image() {
-  local boot="$OUT/arch/$ARCH/boot" f
-  for f in Image.gz-dtb Image.gz Image; do
-    [ -f "$boot/$f" ] && { echo "$boot/$f"; return; }
-  done
-  die "Image kernel tidak ditemukan"
+  local boot="$OUT/arch/$ARCH/boot"
+  # Prefer compressed Image.gz; accept plain Image as fallback.
+  [ -s "$boot/Image.gz" ] && { echo "$boot/Image.gz"; return; }
+  [ -s "$boot/Image" ] && { echo "$boot/Image"; return; }
+  die "Image.gz maupun Image tidak ditemukan atau kosong di $boot"
 }
