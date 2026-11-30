@@ -108,6 +108,14 @@ jobs:
           name: kernel-sapphire
           path: out_zip/*.zip
 
+      - name: Bersihkan disk
+        if: always()
+        run: |
+          rm -rf kernel/out AnyKernel3 || true
+          sudo apt-get clean || true
+          sudo rm -rf /var/lib/apt/lists/* /tmp/* || true
+          df -h /
+
       - name: Upload log jika gagal
         if: failure()
         uses: actions/upload-artifact@v4
