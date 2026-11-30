@@ -78,7 +78,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             bc bison flex libssl-dev libelf-dev cpio zip unzip git curl wget \
-            python3 ccache gawk patch lz4 xz-utils make zstd dwarves \
+            python3 ccache gawk patch aria2 lz4 xz-utils make zstd dwarves \
             gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi
 
       - name: Cache ccache
