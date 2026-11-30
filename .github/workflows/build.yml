@@ -1,0 +1,115 @@
+name: Build Kernel Sapphire
+
+on:
+  workflow_dispatch:
+    inputs:
+      kernel_repo:
+        description: "Repo kernel"
+        default: "OneeePu/kernel_xiaomi_sapphire"
+      kernel_branch:
+        description: "Branch"
+        default: "lineage-23.2"
+      defconfig:
+        description: "Defconfig"
+        type: choice
+        default: "sapphire_defconfig"
+        options:
+          - sapphire_defconfig
+          - custom
+      defconfig_custom:
+        description: "Defconfig manual (dipakai jika pilih custom)"
+        required: false
+        default: ""
+      ksu:
+        description: "Integrasi KernelSU Next?"
+        type: boolean
+        default: true
+      bbg:
+        description: "Aktifkan Baseband-guard (BBG)?"
+        type: boolean
+        default: true
+      droidspaces:
+        description: "Aktifkan Droidspaces?"
+        type: boolean
+        default: true
+      thinlto:
+        description: "Aktifkan ThinLTO?"
+        type: boolean
+        default: true
+      release:
+        description: "Upload ke GitHub Release?"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout script
+        uses: actions/checkout@v4
+
+      - name: Checkout source kernel
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.kernel_repo }}
+          ref: ${{ inputs.kernel_branch }}
+          path: kernel
+          fetch-depth: 1
+          submodules: recursive
+
+      - name: Bebaskan ruang disk
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android
+          df -h /
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            bc bison flex libssl-dev libelf-dev cpio zip unzip git curl wget \
+            python3 ccache gawk patch lz4 xz-utils make zstd dwarves \
+            gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi
+
+      - name: Cache ccache
+        uses: actions/cache@v4
+        with:
+          path: ~/.ccache
+          key: ccache-sapphire-${{ github.run_id }}
+          restore-keys: ccache-sapphire-
+
+      - name: Build kernel
+        env:
+          DEFCONFIG: ${{ inputs.defconfig == 'custom' && inputs.defconfig_custom || inputs.defconfig }}
+          ENABLE_KSU: ${{ inputs.ksu }}
+          ENABLE_THINLTO: ${{ inputs.thinlto }}
+          ENABLE_BBG: ${{ inputs.bbg }}
+          ENABLE_DROIDSPACES: ${{ inputs.droidspaces }}
+          GITHUB_TOKEN: ${{ github.token }}
+          KERNEL_DIR: ${{ github.workspace }}/kernel
+        run: |
+          chmod +x build.sh
+          ./build.sh
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernel-sapphire
+          path: out_zip/*.zip
+
+      - name: Upload log jika gagal
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+
+      - name: Release
+        if: ${{ inputs.release }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: sapphire-${{ github.run_number }}
+          name: Kernel Sapphire #${{ github.run_number }}
+          files: out_zip/*.zip

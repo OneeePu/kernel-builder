@@ -1,0 +1,39 @@
+name: List Defconfig
+
+on:
+  workflow_dispatch:
+    inputs:
+      kernel_repo:
+        description: "Repo kernel"
+        default: "OneeePu/kernel_xiaomi_sapphire"
+      kernel_branch:
+        description: "Branch"
+        default: "lineage-23.2"
+      filter:
+        description: "Filter nama (kosongkan untuk semua)"
+        default: "sapphire"
+
+jobs:
+  list:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout configs saja
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.kernel_repo }}
+          ref: ${{ inputs.kernel_branch }}
+          fetch-depth: 1
+          sparse-checkout: arch/arm64/configs
+          sparse-checkout-cone-mode: false
+
+      - name: Daftar defconfig
+        env:
+          FILTER: ${{ inputs.filter }}
+        run: |
+          cd arch/arm64/configs
+          {
+            echo "### Defconfig tersedia (filter: \`${FILTER:-semua}\`)"
+            echo '```'
+            find . -type f -name "*defconfig*" | sed 's|^\./||' | sort | grep -i -- "$FILTER" || true
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
