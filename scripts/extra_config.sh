@@ -28,8 +28,10 @@ apply_extra_config() {
   # --- KernelSU Next ---
   if [ "$ENABLE_KSU" = "true" ]; then
     log "Config: KernelSU Next (kprobe hooks)"
-    # KernelSU Next kprobe hook configuration (upstream integration guide).
-    ksu_args=(-e KSU -e KPROBES -e KPROBE_EVENTS -e KSU_KPROBE_HOOKS)
+    # KernelSU Next legacy Kconfig memakai KSU_KPROBES_HOOK
+    # (plural KPROBES), dengan dependensi KRETPROBES + KPROBES
+    # + HAVE_SYSCALL_TRACEPOINTS pada kernel 5.10+.
+    ksu_args=(-e KSU -e KPROBES -e KRETPROBES -e KPROBE_EVENTS -e KSU_KPROBES_HOOK)
     # HAVE_KPROBES exists only on some kernel trees; enable it when defined.
     if grep -RqsE '^[[:space:]]*config HAVE_KPROBES([[:space:]]|$)' \
         "$KERNEL_DIR/arch" "$KERNEL_DIR/kernel" "$KERNEL_DIR/drivers"; then
@@ -76,10 +78,10 @@ apply_extra_config() {
 
   # ===== Verifikasi =====
   if [ "$ENABLE_KSU" = "true" ]; then
-    for opt in KSU KPROBES KPROBE_EVENTS KSU_KPROBE_HOOKS; do
-      grep -q "^CONFIG_${opt}=y" "$cfg" || die "CONFIG_${opt} tidak aktif setelah olddefconfig"
+    for opt in KSU KPROBES KRETPROBES KPROBE_EVENTS KSU_KPROBES_HOOK; do
+      grep -q "^CONFIG_${opt}=y" "$cfg" || die "CONFIG_${opt} tidak aktif setelah olddefconfig. Periksa dependensi Kconfig, terutama HAVE_SYSCALL_TRACEPOINTS dan dukungan KPROBES arsitektur."
     done
-    log "KernelSU Next aktif dengan kprobe hooks"
+    log "KernelSU Next aktif dengan KPROBES hook (legacy)"
   fi
 
   if [ "$ENABLE_BBG" = "true" ]; then

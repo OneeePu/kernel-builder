@@ -5,6 +5,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/config.sh"
 source "$SCRIPT_DIR/scripts/lib.sh"
+source "$SCRIPT_DIR/scripts/cleanup.sh"
 source "$SCRIPT_DIR/scripts/toolchain.sh"
 source "$SCRIPT_DIR/scripts/ksu.sh"
 source "$SCRIPT_DIR/scripts/bbg.sh"
@@ -15,6 +16,7 @@ source "$SCRIPT_DIR/scripts/package.sh"
 
 [ -d "$KERNEL_DIR" ] || die "KERNEL_DIR tidak ada: $KERNEL_DIR"
 
+cleanup_disk
 setup_toolchain
 setup_ksu
 setup_bbg

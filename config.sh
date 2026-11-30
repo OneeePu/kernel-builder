@@ -28,8 +28,8 @@ BBG_SETUP_URL="https://github.com/vc-teahouse/Baseband-guard/raw/main/setup.sh"
 DS_MODE="${DS_MODE:-auto}"   # auto | non-gki | gki
 DS_FRAGMENT="$ROOT/configs/droidspaces.config"
 
-# KernelSU Next (auto: kernel >= 5.4 pakai branch default, lebih lama pakai legacy)
-KSU_BRANCH="${KSU_BRANCH:-auto}"   # auto | next | legacy
+# KernelSU Next (driver ref; gunakan legacy untuk kernel non-GKI 5.15)
+KSU_BRANCH="${KSU_BRANCH:-legacy}"   # legacy | stable | dev | tag versi
 KSU_SETUP_URL="https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/next/kernel/setup.sh"
 
 # Toolchain
@@ -47,3 +47,9 @@ ZIP_DIR="$ROOT/out_zip"
 LOG="$ROOT/build.log"
 JOBS="$(nproc --all)"
 DATE="$(TZ=Asia/Jakarta date +%Y%m%d-%H%M)"
+
+# Cleanup controls
+CLEAN_BUILD="${CLEAN_BUILD:-false}"       # true: hapus output build lama sebelum compile
+CLEAN_CCACHE="${CLEAN_CCACHE:-false}"     # true: kosongkan ccache (build berikutnya lebih lambat)
+CLEAN_OLD_ZIPS="${CLEAN_OLD_ZIPS:-true}"  # true: simpan hanya ZIP terbaru sesuai KEEP_ZIPS
+KEEP_ZIPS="${KEEP_ZIPS:-3}"

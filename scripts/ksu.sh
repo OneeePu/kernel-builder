@@ -1,41 +1,37 @@
 #!/usr/bin/env bash
 # ===== Integrasi KernelSU Next =====
-# Kernel 5.4+ gunakan branch next agar driver mengikuti Manager terbaru.
-# Kernel lebih lama gunakan branch legacy sesuai panduan upstream.
+# setup.sh diambil dari ref "next", sedangkan argumen "legacy"
+# adalah ref driver KernelSU yang dipasang. Untuk kernel non-GKI 5.15
+# gunakan legacy; "next" bukan argumen ref yang valid untuk setup.sh.
 setup_ksu() {
-  local branch="${KSU_BRANCH:-auto}"
+  local ref="${KSU_BRANCH:-legacy}"
 
   if [ "$ENABLE_KSU" != "true" ]; then
     log "KernelSU Next: dimatikan"
     return 0
   fi
 
-  if [ "$branch" = "auto" ]; then
-    read_kernel_version
-    if [ "$KV_MAJOR" -gt 5 ] || { [ "$KV_MAJOR" -eq 5 ] && [ "$KV_MINOR" -ge 4 ]; }; then
-      branch="next"
-    else
-      branch="legacy"
-    fi
-  fi
-
-  case "$branch" in
-    next|legacy) ;;
+  case "$ref" in
+    legacy|stable|dev|v[0-9]*)
+      ;;
+    auto)
+      ref="legacy"
+      ;;
     *)
-      die "KSU_BRANCH harus auto, next, atau legacy (nilai: $branch)"
+      die "KSU_BRANCH harus legacy, stable, dev, atau tag versi (nilai: $ref)"
       ;;
   esac
 
-  log "Integrasi KernelSU Next (ref: $branch)"
+  log "Integrasi KernelSU Next (driver ref: $ref)"
   cd "$KERNEL_DIR"
 
-  # -f: hentikan build jika download/setup gagal; pipefail aktif dari build.sh.
-  curl -fLSs --retry 3 "$KSU_SETUP_URL" | bash -s -- "$branch"
+  # URL memakai branch next untuk mendapatkan setup.sh.
+  # Argumen legacy memilih implementasi hook yang sesuai non-GKI.
+  curl -fLSs --retry 3 "$KSU_SETUP_URL" | bash -s -- "$ref"
 
   [ -e drivers/kernelsu/Kconfig ] || die "Integrasi KernelSU Next gagal (drivers/kernelsu/Kconfig tidak ada)"
   [ -e drivers/kernelsu/Makefile ] || die "Integrasi KernelSU Next gagal (drivers/kernelsu/Makefile tidak ada)"
 
   cd "$ROOT"
-  log "KernelSU Next source siap (ref: $branch)"
-  return 0
+  log "KernelSU Next source siap (driver ref: $ref)"
 }
