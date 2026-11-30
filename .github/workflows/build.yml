@@ -86,8 +86,8 @@ jobs:
 
       - name: Bebaskan ruang disk
         run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android
-          df -h /
+          chmod +x .github/scripts/cleanup-disk.sh
+          ./.github/scripts/cleanup-disk.sh
 
       - name: Install dependencies
         run: |
