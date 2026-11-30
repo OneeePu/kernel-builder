@@ -24,8 +24,8 @@ ENABLE_DROIDSPACES="${ENABLE_DROIDSPACES:-true}"
 # Baseband-guard (BBG)
 BBG_SETUP_URL="https://github.com/vc-teahouse/Baseband-guard/raw/main/setup.sh"
 
-# Droidspaces (patch non-GKI diambil saat build)
-DS_PATCH_API="https://api.github.com/repos/ravindu644/Droidspaces-OSS/contents/Documentation/resources/kernel-patches/non-GKI"
+# Droidspaces (patch GKI)
+DS_PATCH_API="https://raw.githubusercontent.com/ravindu644/Droidspaces-OSS/master/Documentation/resources/kernel-patches/GKI/below-kernel-6.12"
 DS_FRAGMENT="$ROOT/configs/droidspaces.config"
 
 # KernelSU Next (branch "legacy" untuk kernel non-GKI)
