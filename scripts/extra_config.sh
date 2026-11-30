@@ -85,7 +85,6 @@ apply_extra_config() {
   [ "$changed" = 1 ] && make "${MAKE_ARGS[@]}" olddefconfig
 
   # ===== Verifikasi =====
-  # ===== Verifikasi =====
   if [ "$ENABLE_KSU" = "true" ]; then
     grep -q '^CONFIG_KSU=y' "$cfg" || die "CONFIG_KSU tidak aktif setelah olddefconfig"
     grep -q '^CONFIG_KPROBES=y' "$cfg" || die "CONFIG_KPROBES tidak aktif; KernelSU Next memerlukannya"

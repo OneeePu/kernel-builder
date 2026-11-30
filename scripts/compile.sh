@@ -37,9 +37,17 @@ compile_kernel() {
   make "${MAKE_ARGS[@]}" "$def_name"
   apply_extra_config
 
+  log "Target: $BUILD_TARGETS, jobs: $JOBS"
+  free -h
+  # Heartbeat tiap 5 menit: tampilkan memori/swap supaya terlihat jika build tertahan atau kehabisan memori.
+  ( while sleep 300 >/dev/null 2>&1; do echo "[monitor] $(date +%H:%M:%S) $(free -m | awk '/^Mem:/{print "RAM terpakai "$3"/"$2" MB"} /^Swap:/{print ", swap "$3"/"$2" MB"}' | tr -d '\n')"; done ) &
+  MONITOR_PID=$!
+  trap 'kill "$MONITOR_PID" 2>/dev/null || true' EXIT
   start=$(date +%s)
-  make -j"$JOBS" "${MAKE_ARGS[@]}"
+  # shellcheck disable=SC2086
+  make -j"$JOBS" "${MAKE_ARGS[@]}" $BUILD_TARGETS </dev/null
   end=$(date +%s)
+  kill "$MONITOR_PID" 2>/dev/null || true
   log "Build selesai: $((end-start)) detik"
   cd "$ROOT"
 }
