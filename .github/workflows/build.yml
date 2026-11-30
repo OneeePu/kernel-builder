@@ -68,9 +68,14 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: build-kernel-sapphire
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-24.04
+    timeout-minutes: 340
     steps:
       - name: Checkout script
         uses: actions/checkout@v4
@@ -130,12 +135,20 @@ jobs:
           name: kernel-sapphire
           path: out_zip/*.zip
 
-      - name: Upload log jika gagal
-        if: failure()
+      - name: Diagnostik jika gagal/dibatalkan
+        if: failure() || cancelled()
+        run: |
+          free -h || true
+          df -h / || true
+          sudo dmesg 2>/dev/null | grep -i -E "out of memory|oom|killed process" | tail -n 20 || true
+
+      - name: Upload log jika gagal/dibatalkan
+        if: failure() || cancelled()
         uses: actions/upload-artifact@v4
         with:
           name: build-log
           path: build.log
+          if-no-files-found: warn
 
       - name: Release
         if: ${{ inputs.release }}
