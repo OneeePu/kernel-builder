@@ -2,13 +2,6 @@
 # ===== Droidspaces: patch + pilih fragment (non-GKI / GKI) =====
 DS_API_BASE="https://api.github.com/repos/ravindu644/Droidspaces-OSS/contents/Documentation/resources/kernel-patches"
 
-# Baca VERSION.PATCHLEVEL dari Makefile kernel -> KV_MAJOR / KV_MINOR
-read_kernel_version() {
-  KV_MAJOR="$(sed -n 's/^VERSION *= *//p' "$KERNEL_DIR/Makefile" | head -n1)"
-  KV_MINOR="$(sed -n 's/^PATCHLEVEL *= *//p' "$KERNEL_DIR/Makefile" | head -n1)"
-  [ -n "$KV_MAJOR" ] && [ -n "$KV_MINOR" ] || die "Gagal membaca versi kernel dari Makefile"
-}
-
 # Tentukan mode: auto = GKI jika kernel >= 5.4, selain itu non-GKI
 resolve_ds_mode() {
   DS_MODE_RESOLVED="${DS_MODE:-auto}"
@@ -19,19 +12,25 @@ resolve_ds_mode() {
       DS_MODE_RESOLVED="non-gki"
     fi
   fi
+  return 0
 }
 
 # Download + terapkan patch dari satu folder di repo Droidspaces
-# $1 = subfolder, $2 = regex nama file (kosong = semua)
+# $1 = subfolder, $2 = regex nama file, $3 = "first" -> berhenti setelah 1 patch berhasil
+#      (patch alternatif saling eksklusif, urutan dicoba: 6_7_8, 3_4_5, 1_2_3)
+# Hasil: DS_LAST_APPLIED = jumlah patch yang diterapkan
 apply_ds_patches() {
-  local sub="$1" filter="${2:-.}" tmp="$ROOT/ds-patches" name url applied=0 skipped=0
+  local sub="$1" filter="${2:-.}" mode="${3:-all}"
+  local tmp="$ROOT/ds-patches" name url applied=0 skipped=0 sorter="sort"
   local hdr=()
-  [ -n "${GITHUB_TOKEN:-}" ] && hdr=(-H "Authorization: Bearer $GITHUB_TOKEN")
+  DS_LAST_APPLIED=0
+  if [ -n "${GITHUB_TOKEN:-}" ]; then hdr=(-H "Authorization: Bearer $GITHUB_TOKEN"); fi
+  if [ "$mode" = "first" ]; then sorter="sort -r"; fi
   mkdir -p "$tmp"
 
   if ! curl -fsSL "${hdr[@]}" "$DS_API_BASE/$sub" -o "$tmp/list.json"; then
     warn "Gagal mengambil daftar patch ($sub), dilewati"
-    return
+    return 0
   fi
 
   python3 - "$tmp/list.json" "$filter" > "$tmp/urls.txt" <<'PY'
@@ -50,23 +49,26 @@ PY
       patch -p1 -N -s < "$tmp/$name"
       log "Patch diterapkan: $name"
       applied=$((applied+1))
+      if [ "$mode" = "first" ]; then break; fi
     else
       warn "Patch dilewati (tidak cocok / sudah ada): $name"
       skipped=$((skipped+1))
     fi
-  done < <(sort "$tmp/urls.txt")
+  done < <($sorter "$tmp/urls.txt")
   cd "$ROOT"
 
   log "Patch $sub: $applied diterapkan, $skipped dilewati"
-  [ $((applied+skipped)) -eq 0 ] && warn "Tidak ada patch yang cocok di folder $sub"
-  DS_APPLIED=$((DS_APPLIED+applied))
+  if [ $((applied+skipped)) -eq 0 ]; then
+    warn "Tidak ada patch yang cocok di folder $sub"
+  fi
+  DS_LAST_APPLIED=$applied
+  return 0
 }
 
 setup_droidspaces() {
-  DS_APPLIED=0
   if [ "$ENABLE_DROIDSPACES" != "true" ]; then
     log "Droidspaces: dimatikan"
-    return
+    return 0
   fi
 
   read_kernel_version
@@ -79,20 +81,21 @@ setup_droidspaces() {
 
     if [ "$KV_MAJOR" -gt 6 ] || { [ "$KV_MAJOR" -eq 6 ] && [ "$KV_MINOR" -ge 12 ]; }; then
       apply_ds_patches "GKI/kernel-6.12"
+      if [ "$DS_LAST_APPLIED" -eq 0 ]; then die "Patch kABI GKI 6.12 tidak terpasang; kernel akan bootloop"; fi
     else
-      # 001 = SYSVIPC kABI (wajib). 002 = POSIX_MQUEUE, hanya untuk kernel <= 5.10.
-      # Kalau bootloop, ganti DS_GKI_PATCH ke prefix patch alternatif di folder yang sama.
-      local pfx="${DS_GKI_PATCH:-001}"
+      # 001 = SYSVIPC kABI (wajib). Tiga varian (slot padding berbeda), cukup satu yang cocok.
+      # Paksa varian tertentu: DS_GKI_PATCH="001.GKI-below-6.12-fix_sysvipc_kabi_3_4_5"
+      apply_ds_patches "GKI/below-kernel-6.12" "^${DS_GKI_PATCH:-001}" first
+      if [ "$DS_LAST_APPLIED" -eq 0 ]; then die "Patch kABI SYSVIPC tidak ada yang cocok; kernel akan bootloop"; fi
+      # 002 = POSIX_MQUEUE, hanya untuk kernel <= 5.10
       if [ "$KV_MAJOR" -lt 5 ] || { [ "$KV_MAJOR" -eq 5 ] && [ "$KV_MINOR" -le 10 ]; }; then
-        pfx="$pfx|002"
+        apply_ds_patches "GKI/below-kernel-6.12" "^002"
       fi
-      apply_ds_patches "GKI/below-kernel-6.12" "^($pfx)"
     fi
-
-    [ "$DS_APPLIED" -eq 0 ] && die "Patch kABI GKI tidak ada yang terpasang; tanpa itu kernel akan bootloop"
   else
     DS_FRAGMENT="$ROOT/configs/droidspaces.config"
     DS_REQUIRED="NAMESPACES PID_NS UTS_NS IPC_NS SYSVIPC DEVTMPFS SECCOMP_FILTER CGROUPS NET_NS VETH BRIDGE"
     apply_ds_patches "non-GKI"
   fi
+  return 0
 }

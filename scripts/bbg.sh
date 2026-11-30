@@ -15,4 +15,5 @@ setup_bbg() {
   # Tambahkan baseband_guard ke default CONFIG_LSM (cara dari README BBG)
   sed -i '/^config LSM$/,/^help$/{ /^[[:space:]]*default/ { /baseband_guard/! s/selinux/selinux,baseband_guard/ } }' security/Kconfig
   cd "$ROOT"
+  return 0
 }
