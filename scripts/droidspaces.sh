@@ -1,9 +1,4 @@
-apply_droidspaces_patches() {
-  local ver pl list p f
-  ver=$(sed -n 's/^VERSION = //p' "$KDIR/Makefile" | head -1)
-  pl=$(sed -n 's/^PATCHLEVEL = //p' "$KDIR/Makefile" | head -1)
-  ver=${ver:-0}; pl=${pl:-0}
-  echo "Versi kernel: $ver.$pl"
+apply_droidspaces_patches()
 
   list="$DROIDSPACES_PATCHES"
   if [ -z "$list" ]; then
