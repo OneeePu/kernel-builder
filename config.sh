@@ -29,7 +29,7 @@ DS_PATCH_API="https://raw.githubusercontent.com/ravindu644/Droidspaces-OSS/maste
 DS_FRAGMENT="$ROOT/configs/droidspaces.config"
 
 # KernelSU Next (branch "legacy" untuk kernel non-GKI)
-KSU_BRANCH="${KSU_BRANCH:-legacy}"
+KSU_BRANCH="${KSU_BRANCH:-next}"
 KSU_SETUP_URL="https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/next/kernel/setup.sh"
 
 # Toolchain
