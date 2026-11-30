@@ -2,22 +2,22 @@
 # ===== Integrasi KernelSU Next =====
 # KSU_BRANCH=auto: kernel >= 5.4 pakai branch default repo, kernel lebih lama pakai "legacy"
 setup_ksu() {
-  local branch="${KSU_BRANCH:-auto}"
+  local branch="${KSU_BRANCH:-next}"
   if [ "$ENABLE_KSU" != "true" ]; then
     log "KernelSU Next: dimatikan"
     return 0
   fi
 
-  if [ "$branch" = "auto" ]; then
+  if [ "$branch" = "next" ]; then
     read_kernel_version
     if [ "$KV_MAJOR" -gt 5 ] || { [ "$KV_MAJOR" -eq 5 ] && [ "$KV_MINOR" -ge 4 ]; }; then
       branch=""
     else
-      branch="legacy"
+      branch="next"
     fi
   fi
 
-  log "Integrasi KernelSU Next (branch: ${branch:-default})"
+  log "Integrasi KernelSU Next (branch: ${branch:-next})"
   cd "$KERNEL_DIR"
   if [ -n "$branch" ]; then
     curl -LSs "$KSU_SETUP_URL" | bash -s "$branch"
