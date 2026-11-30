@@ -8,8 +8,8 @@ do.modules=0
 do.systemless=0
 do.cleanup=1
 do.cleanuponabort=0
-device.name1=sapphire
-device.name2=sapphiren
+device.name1=sapphiren
+device.name2=sapphire
 device.name3=
 device.name4=
 device.name5=
@@ -18,11 +18,6 @@ supported.patchlevels=
 supported.vendorpatchlevels=
 '; } # end properties
 
-boot_attributes() {
-set_perm_recursive 0 0 755 644 $RAMDISK/*;
-set_perm_recursive 0 0 750 750 $RAMDISK/init* $RAMDISK/sbin;
-} # end attributes
-
 BLOCK=boot;
 IS_SLOT_DEVICE=auto;
 RAMDISK_COMPRESSION=auto;
@@ -30,5 +25,5 @@ PATCH_VBMETA_FLAG=auto;
 
 . tools/ak3-core.sh;
 
-dump_boot;
-write_boot;
+split_boot;
+flash_boot;
