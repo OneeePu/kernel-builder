@@ -46,7 +46,8 @@ AK3_TEMPLATE="$ROOT/anykernel/anykernel.sh"
 # Output
 ZIP_DIR="$ROOT/out_zip"
 LOG="$ROOT/build.log"
-JOBS="$(nproc --all)"
+JOBS="${JOBS:-$(nproc --all)}"
+BUILD_TARGETS="${BUILD_TARGETS:-Image.gz}"   # ZIP hanya berisi Image/Image.gz; dtbs & modul tidak dibangun
 DATE="$(TZ=Asia/Jakarta date +%Y%m%d-%H%M)"
 
 # Cleanup controls
