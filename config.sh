@@ -31,7 +31,7 @@ DS_FRAGMENT="$ROOT/configs/droidspaces.config"
 # KernelSU Next untuk GKI 5.15 (GKI 2.0)
 KSU_REF="${KSU_REF:-latest}"       # latest | stable | dev | tag/commit
 KSU_SETUP_URL="https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/next/kernel/setup.sh"
-KSU_MODE="${KSU_MODE:-builtin}" # built-in ke Image/Image.gz
+KSU_MODE="${KSU_MODE:-builtin}" # built-in; KSU requires KPROBES + EXT4_FS
 
 # Toolchain
 TC_DIR="$ROOT/toolchain"

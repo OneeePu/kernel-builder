@@ -38,7 +38,7 @@ compile_kernel() {
   apply_extra_config
 
   start=$(date +%s)
-  make -j"$JOBS" "${MAKE_ARGS[@]}" 2>&1 | tee "$LOG"
+  make -j"$JOBS" "${MAKE_ARGS[@]}"
   end=$(date +%s)
   log "Build selesai: $((end-start)) detik"
   cd "$ROOT"

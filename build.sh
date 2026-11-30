@@ -4,6 +4,8 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/config.sh"
+mkdir -p "$(dirname "$LOG")"
+exec > >(tee "$LOG") 2>&1
 source "$SCRIPT_DIR/scripts/lib.sh"
 source "$SCRIPT_DIR/scripts/cleanup.sh"
 source "$SCRIPT_DIR/scripts/toolchain.sh"
