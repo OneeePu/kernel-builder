@@ -24,12 +24,12 @@ ENABLE_DROIDSPACES="${ENABLE_DROIDSPACES:-true}"
 # Baseband-guard (BBG)
 BBG_SETUP_URL="https://github.com/vc-teahouse/Baseband-guard/raw/main/setup.sh"
 
-# Droidspaces (patch GKI)
-DS_PATCH_API="https://raw.githubusercontent.com/ravindu644/Droidspaces-OSS/master/Documentation/resources/kernel-patches/GKI/below-kernel-6.12"
+# Droidspaces (patch diambil saat build; mode dideteksi dari versi kernel)
+DS_MODE="${DS_MODE:-auto}"   # auto | non-gki | gki
 DS_FRAGMENT="$ROOT/configs/droidspaces.config"
 
-# KernelSU Next (branch "legacy" untuk kernel non-GKI)
-KSU_BRANCH="${KSU_BRANCH:-next}"
+# KernelSU Next (auto: kernel >= 5.4 pakai branch default, lebih lama pakai legacy)
+KSU_BRANCH="${KSU_BRANCH:-auto}"
 KSU_SETUP_URL="https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/next/kernel/setup.sh"
 
 # Toolchain
