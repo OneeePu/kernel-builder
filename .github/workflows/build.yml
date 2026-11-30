@@ -52,6 +52,14 @@ on:
         description: "Aktifkan ThinLTO?"
         type: boolean
         default: true
+      clean_build:
+        description: "Bersihkan output build lama sebelum compile?"
+        type: boolean
+        default: true
+      clean_ccache:
+        description: "Kosongkan cache compiler? (build berikutnya lebih lambat)"
+        type: boolean
+        default: false
       release:
         description: "Upload ke GitHub Release?"
         type: boolean
@@ -102,6 +110,10 @@ jobs:
           ENABLE_KSU: ${{ inputs.ksu }}
           KSU_BRANCH: ${{ inputs.ksu_ref }}
           ENABLE_THINLTO: ${{ inputs.thinlto }}
+          CLEAN_BUILD: ${{ inputs.clean_build }}
+          CLEAN_CCACHE: ${{ inputs.clean_ccache }}
+          CLEAN_OLD_ZIPS: "true"
+          KEEP_ZIPS: "3"
           ENABLE_BBG: ${{ inputs.bbg }}
           ENABLE_DROIDSPACES: ${{ inputs.droidspaces }}
           DS_MODE: ${{ inputs.droidspaces_mode }}
