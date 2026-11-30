@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# ===== Compile kernel =====
+list_defconfigs() {
+  ( cd "$KERNEL_DIR/arch/$ARCH/configs" && find . -type f -name "*defconfig*" | sed 's|^\./||' | sort )
+}
+
+# Menerima nama saja (sapphire_defconfig) atau path (vendor/sapphire_defconfig)
+find_defconfig() {
+  local dir="$KERNEL_DIR/arch/$ARCH/configs" f
+  if [ -f "$dir/$DEFCONFIG" ]; then
+    echo "$DEFCONFIG"; return
+  fi
+  f="$(find "$dir" -name "$(basename "$DEFCONFIG")" | head -n1)"
+  if [ -z "$f" ]; then
+    warn "'$DEFCONFIG' tidak ditemukan. Defconfig yang tersedia:" >&2
+    list_defconfigs | head -80 >&2
+    die "Pilih salah satu nama di atas lalu jalankan ulang"
+  fi
+  echo "${f#$dir/}"
+}
+
+compile_kernel() {
+  local def_name start end
+  def_name="$(find_defconfig)"
+  log "Defconfig: $def_name"
+
+  MAKE_ARGS=(
+    O="$OUT" ARCH="$ARCH"
+    CC="ccache clang" LLVM=1 LLVM_IAS=1
+    CROSS_COMPILE=aarch64-linux-gnu-
+    CROSS_COMPILE_ARM32=arm-linux-gnueabi-
+    CROSS_COMPILE_COMPAT=arm-linux-gnueabi-
+  )
+
+  cd "$KERNEL_DIR"
+  mkdir -p "$OUT"
+  make "${MAKE_ARGS[@]}" "$def_name"
+  apply_extra_config
+
+  start=$(date +%s)
+  make -j"$JOBS" "${MAKE_ARGS[@]}" 2>&1 | tee "$LOG"
+  end=$(date +%s)
+  log "Build selesai: $((end-start)) detik"
+  cd "$ROOT"
+}
+
+find_image() {
+  local boot="$OUT/arch/$ARCH/boot" f
+  for f in Image.gz-dtb Image.gz Image; do
+    [ -f "$boot/$f" ] && { echo "$boot/$f"; return; }
+  done
+  die "Image kernel tidak ditemukan"
+}
