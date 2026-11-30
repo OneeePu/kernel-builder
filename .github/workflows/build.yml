@@ -32,6 +32,14 @@ on:
         description: "Aktifkan Droidspaces?"
         type: boolean
         default: true
+      droidspaces_mode:
+        description: "Mode Droidspaces"
+        type: choice
+        default: "auto"
+        options:
+          - auto
+          - gki
+          - non-gki
       thinlto:
         description: "Aktifkan ThinLTO?"
         type: boolean
@@ -87,6 +95,7 @@ jobs:
           ENABLE_THINLTO: ${{ inputs.thinlto }}
           ENABLE_BBG: ${{ inputs.bbg }}
           ENABLE_DROIDSPACES: ${{ inputs.droidspaces }}
+          DS_MODE: ${{ inputs.droidspaces_mode }}
           GITHUB_TOKEN: ${{ github.token }}
           KERNEL_DIR: ${{ github.workspace }}/kernel
         run: |
