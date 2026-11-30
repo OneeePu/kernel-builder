@@ -25,19 +25,35 @@ apply_extra_config() {
   local arch_kconfig="$KERNEL_DIR/arch/Kconfig"
   local changed=0 cur
 
-  # --- KernelSU Next ---
+  # --- KernelSU Next: GKI 2.0 / 5.15 ---
   if [ "$ENABLE_KSU" = "true" ]; then
-    log "Config: KernelSU Next (kprobe hooks)"
-    # KernelSU Next legacy Kconfig memakai KSU_KPROBES_HOOK
-    # (plural KPROBES), dengan dependensi KRETPROBES + KPROBES
-    # + HAVE_SYSCALL_TRACEPOINTS pada kernel 5.10+.
-    ksu_args=(-e KSU -e KPROBES -e KRETPROBES -e KPROBE_EVENTS -e KSU_KPROBES_HOOK)
-    # HAVE_KPROBES exists only on some kernel trees; enable it when defined.
-    if grep -RqsE '^[[:space:]]*config HAVE_KPROBES([[:space:]]|$)' \
-        "$KERNEL_DIR/arch" "$KERNEL_DIR/kernel" "$KERNEL_DIR/drivers"; then
-      ksu_args+=(-e HAVE_KPROBES)
+    log "Config: KernelSU Next (GKI 5.15, built-in image)"
+    local ksu_kconfig="$KERNEL_DIR/drivers/kernelsu/Kconfig"
+    [ -f "$ksu_kconfig" ] || ksu_kconfig="$KERNEL_DIR/common/drivers/kernelsu/Kconfig"
+    [ -f "$ksu_kconfig" ] || die "Kconfig KernelSU Next tidak ditemukan"
+
+    # Built-in mode: KSU ikut masuk ke Image/Image.gz, bukan file .ko terpisah.
+    "$sc" --file "$cfg" -e KSU
+
+    # Aktifkan hanya opsi yang memang dideklarasikan oleh source kernel.
+    local sym
+    for sym in KPROBES KRETPROBES KPROBE_EVENTS; do
+      if grep -RqsE "^[[:space:]]*config[[:space:]]+${sym}([[:space:]]|$)" \
+          "$KERNEL_DIR/arch" "$KERNEL_DIR/kernel" "$KERNEL_DIR/lib" "$KERNEL_DIR/init" 2>/dev/null; then
+        "$sc" --file "$cfg" -e "$sym"
+      fi
+    done
+
+    # Nama hook berbeda antarversi KernelSU Next; baca Kconfig yang benar.
+    if grep -Eq '^[[:space:]]*config[[:space:]]+KSU_KPROBES_HOOK([[:space:]]|$)' "$ksu_kconfig"; then
+      "$sc" --file "$cfg" -e KSU_KPROBES_HOOK
+      KSU_HOOK_SYMBOL="KSU_KPROBES_HOOK"
+    elif grep -Eq '^[[:space:]]*config[[:space:]]+KSU_KPROBE_HOOKS([[:space:]]|$)' "$ksu_kconfig"; then
+      "$sc" --file "$cfg" -e KSU_KPROBE_HOOKS
+      KSU_HOOK_SYMBOL="KSU_KPROBE_HOOKS"
+    else
+      die "Kconfig KernelSU tidak mendeklarasikan hook kprobe yang dikenali; periksa ref KernelSU Next"
     fi
-    "$sc" --file "$cfg" "${ksu_args[@]}"
     changed=1
   fi
 
@@ -77,11 +93,14 @@ apply_extra_config() {
   [ "$changed" = 1 ] && make "${MAKE_ARGS[@]}" olddefconfig
 
   # ===== Verifikasi =====
+  # ===== Verifikasi =====
   if [ "$ENABLE_KSU" = "true" ]; then
-    for opt in KSU KPROBES KRETPROBES KPROBE_EVENTS KSU_KPROBES_HOOK; do
-      grep -q "^CONFIG_${opt}=y" "$cfg" || die "CONFIG_${opt} tidak aktif setelah olddefconfig. Periksa dependensi Kconfig, terutama HAVE_SYSCALL_TRACEPOINTS dan dukungan KPROBES arsitektur."
-    done
-    log "KernelSU Next aktif dengan KPROBES hook (legacy)"
+    grep -q '^CONFIG_KSU=y' "$cfg" || die "CONFIG_KSU tidak aktif setelah olddefconfig"
+    if [ -n "${KSU_HOOK_SYMBOL:-}" ]; then
+      grep -q "^CONFIG_${KSU_HOOK_SYMBOL}=y" "$cfg" \
+        || die "CONFIG_${KSU_HOOK_SYMBOL} tidak aktif. Periksa dependensi KPROBES/KRETPROBES/HAVE_SYSCALL_TRACEPOINTS pada kernel 5.15."
+    fi
+    log "KernelSU Next aktif sebagai built-in (GKI 5.15)"
   fi
 
   if [ "$ENABLE_BBG" = "true" ]; then

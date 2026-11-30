@@ -1,37 +1,35 @@
 #!/usr/bin/env bash
-# ===== Integrasi KernelSU Next =====
-# setup.sh diambil dari ref "next", sedangkan argumen "legacy"
-# adalah ref driver KernelSU yang dipasang. Untuk kernel non-GKI 5.15
-# gunakan legacy; "next" bukan argumen ref yang valid untuk setup.sh.
+# ===== KernelSU Next: GKI 2.0 / kernel 5.15 =====
 setup_ksu() {
-  local ref="${KSU_BRANCH:-legacy}"
+  local ref="${KSU_REF:-latest}"
 
-  if [ "$ENABLE_KSU" != "true" ]; then
+  [ "${ENABLE_KSU:-true}" = "true" ] || {
     log "KernelSU Next: dimatikan"
     return 0
-  fi
+  }
 
   case "$ref" in
-    legacy|stable|dev|v[0-9]*)
-      ;;
-    auto)
-      ref="legacy"
-      ;;
+    latest|auto|stable|dev) ;;
     *)
-      die "KSU_BRANCH harus legacy, stable, dev, atau tag versi (nilai: $ref)"
+      [[ "$ref" =~ ^[A-Za-z0-9._/-]+$ ]] || die "KSU_REF tidak valid: $ref"
       ;;
   esac
 
-  log "Integrasi KernelSU Next (driver ref: $ref)"
+  log "Integrasi KernelSU Next untuk GKI 5.15 (ref: $ref)"
   cd "$KERNEL_DIR"
 
-  # URL memakai branch next untuk mendapatkan setup.sh.
-  # Argumen legacy memilih implementasi hook yang sesuai non-GKI.
-  curl -fLSs --retry 3 "$KSU_SETUP_URL" | bash -s -- "$ref"
+  if [ "$ref" = "latest" ] || [ "$ref" = "auto" ]; then
+    # Tanpa argumen = latest tagged version menurut setup.sh upstream.
+    curl -fLSs --retry 3 "$KSU_SETUP_URL" | bash
+  else
+    curl -fLSs --retry 3 "$KSU_SETUP_URL" | bash -s -- "$ref"
+  fi
 
-  [ -e drivers/kernelsu/Kconfig ] || die "Integrasi KernelSU Next gagal (drivers/kernelsu/Kconfig tidak ada)"
-  [ -e drivers/kernelsu/Makefile ] || die "Integrasi KernelSU Next gagal (drivers/kernelsu/Makefile tidak ada)"
+  [ -e drivers/kernelsu/Kconfig ] || [ -e common/drivers/kernelsu/Kconfig ] \
+    || die "Integrasi KernelSU Next gagal: Kconfig driver tidak ditemukan"
+  [ -e drivers/kernelsu/Makefile ] || [ -e common/drivers/kernelsu/Makefile ] \
+    || die "Integrasi KernelSU Next gagal: Makefile driver tidak ditemukan"
 
   cd "$ROOT"
-  log "KernelSU Next source siap (driver ref: $ref)"
+  log "KernelSU Next source siap (GKI 5.15, ref: $ref)"
 }

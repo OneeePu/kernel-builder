@@ -28,9 +28,10 @@ BBG_SETUP_URL="https://github.com/vc-teahouse/Baseband-guard/raw/main/setup.sh"
 DS_MODE="${DS_MODE:-auto}"   # auto | non-gki | gki
 DS_FRAGMENT="$ROOT/configs/droidspaces.config"
 
-# KernelSU Next (driver ref; gunakan legacy untuk kernel non-GKI 5.15)
-KSU_BRANCH="${KSU_BRANCH:-legacy}"   # legacy | stable | dev | tag versi
+# KernelSU Next untuk GKI 5.15 (GKI 2.0)
+KSU_REF="${KSU_REF:-latest}"       # latest | stable | dev | tag/commit
 KSU_SETUP_URL="https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/next/kernel/setup.sh"
+KSU_MODE="${KSU_MODE:-builtin}" # built-in ke Image/Image.gz
 
 # Toolchain
 TC_DIR="$ROOT/toolchain"
