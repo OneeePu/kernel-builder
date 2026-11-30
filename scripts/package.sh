@@ -3,6 +3,11 @@
 package_zip() {
   local image zip_name
   image="$(find_image)"
+  case "$(basename "$image")" in
+    Image|Image.gz) ;;
+    *) die "Format image tidak didukung: $(basename "$image"). Hanya Image atau Image.gz yang boleh dipaketkan." ;;
+  esac
+  [ -s "$image" ] || die "Kernel image tidak ditemukan atau kosong: $image"
   log "Kernel image: $image"
 
   rm -rf "$AK3_DIR"
@@ -10,8 +15,10 @@ package_zip() {
 
   # Hanya Image atau Image.gz yang disalin; nama file dipertahankan.
   # DTB, DTBO, Image.gz-dtb, dan artefak lain tidak dimasukkan ke ZIP.
-  rm -f "$AK3_DIR"/Image "$AK3_DIR"/Image.gz "$AK3_DIR"/Image.gz-dtb \\
-        "$AK3_DIR"/dtb "$AK3_DIR"/dtbo.img "$AK3_DIR"/*.dtb
+  # Bersihkan image/DTB bawaan AnyKernel3; file yang tidak ada tidak menjadi error.
+  rm -f -- "$AK3_DIR/Image" "$AK3_DIR/Image.gz" "$AK3_DIR/Image.gz-dtb" \
+    "$AK3_DIR/dtb" "$AK3_DIR/dtbo.img"
+  find "$AK3_DIR" -maxdepth 1 -type f -name "*.dtb" -delete
   install -m 0644 "$image" "$AK3_DIR/$(basename "$image")"
 
   # anykernel.sh khusus device
@@ -46,8 +53,9 @@ need = [
     "tools/ak3-core.sh",
 ]
 missing = [n for n in need if n not in names]
-if not ({"Image", "Image.gz"} & names):
-    missing.append("Image atau Image.gz")
+images = {n for n in names if n in ("Image", "Image.gz")}
+if len(images) != 1:
+    missing.append("tepat satu file Image atau Image.gz")
 for n in names:
     base = n.rsplit("/", 1)[-1]
     if base in ("Image.gz-dtb", "dtb", "dtbo.img") or base.endswith(".dtb"):
