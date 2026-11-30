@@ -45,7 +45,7 @@ apply_extra_config() {
 
   # --- Droidspaces ---
   if [ "$ENABLE_DROIDSPACES" = "true" ]; then
-    log "Config: Droidspaces"
+    log "Config: Droidspaces ($DS_MODE_RESOLVED)"
     apply_fragment "$DS_FRAGMENT"
     changed=1
   fi
@@ -82,7 +82,7 @@ apply_extra_config() {
 
   if [ "$ENABLE_DROIDSPACES" = "true" ]; then
     local missing=() opt
-    for opt in NAMESPACES PID_NS UTS_NS IPC_NS SYSVIPC DEVTMPFS SECCOMP_FILTER CGROUPS NET_NS VETH BRIDGE; do
+    for opt in $DS_REQUIRED; do
       grep -q "^CONFIG_${opt}=y" "$cfg" || missing+=("$opt")
     done
     if [ ${#missing[@]} -eq 0 ]; then
