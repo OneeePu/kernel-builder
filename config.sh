@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# ===== Konfigurasi utama =====
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Device
+DEVICE="sapphire"
+DEVICE_NFC="sapphiren"
+DEVICE_LABEL="Redmi Note 13 4G"
+ARCH="arm64"
+
+# Kernel
+KERNEL_NAME="LineageKernel"
+DEFCONFIG="${DEFCONFIG:-sapphire_defconfig}"
+KERNEL_DIR="${KERNEL_DIR:-$ROOT/kernel}"
+OUT="$KERNEL_DIR/out"
+
+# Fitur tambahan (true/false)
+ENABLE_KSU="${ENABLE_KSU:-true}"
+ENABLE_THINLTO="${ENABLE_THINLTO:-true}"
+
+ENABLE_BBG="${ENABLE_BBG:-true}"
+ENABLE_DROIDSPACES="${ENABLE_DROIDSPACES:-true}"
+
+# Baseband-guard (BBG)
+BBG_SETUP_URL="https://github.com/vc-teahouse/Baseband-guard/raw/main/setup.sh"
+
+# Droidspaces (patch non-GKI diambil saat build)
+DS_PATCH_API="https://api.github.com/repos/ravindu644/Droidspaces-OSS/contents/Documentation/resources/kernel-patches/non-GKI"
+DS_FRAGMENT="$ROOT/configs/droidspaces.config"
+
+# KernelSU Next (branch "legacy" untuk kernel non-GKI)
+KSU_BRANCH="${KSU_BRANCH:-legacy}"
+KSU_SETUP_URL="https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/next/kernel/setup.sh"
+
+# Toolchain
+TC_DIR="$ROOT/toolchain"
+ANTMAN_URL="https://raw.githubusercontent.com/Neutron-Toolchains/antman/main/antman"
+
+# AnyKernel3
+AK3_REPO="https://github.com/osm0sis/AnyKernel3"
+AK3_DIR="$ROOT/AnyKernel3"
+AK3_TEMPLATE="$ROOT/anykernel/anykernel.sh"
+
+# Output
+ZIP_DIR="$ROOT/out_zip"
+LOG="$ROOT/build.log"
+JOBS="$(nproc --all)"
+DATE="$(date +%Y%m%d-%H%M)"
