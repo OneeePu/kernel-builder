@@ -53,10 +53,6 @@ on:
         description: "Build › Bersihkan output lama"
         type: boolean
         default: true
-      clean_ccache:
-        description: "Build › Kosongkan ccache (build berikut lebih lambat)"
-        type: boolean
-        default: false
       release:
         description: "Rilis › Upload ke GitHub Release"
         type: boolean
@@ -103,21 +99,6 @@ jobs:
           fetch-depth: 1
           submodules: recursive
 
-      - name: Install dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            bc bison flex libssl-dev libelf-dev cpio zip unzip git curl wget \
-            python3 ccache gawk patch aria2 lz4 xz-utils make zstd dwarves \
-            gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi
-
-      - name: Cache ccache
-        uses: actions/cache@v4
-        with:
-          path: ~/.ccache
-          key: ccache-sapphire-${{ github.run_id }}
-          restore-keys: ccache-sapphire-
-
       - name: Build kernel
         env:
           DEFCONFIG: ${{ inputs.defconfig == 'custom' && inputs.defconfig_custom || inputs.defconfig }}
@@ -127,7 +108,6 @@ jobs:
           ENABLE_SUSFS: ${{ inputs.susfs }}
           ENABLE_THINLTO: ${{ inputs.thinlto }}
           CLEAN_BUILD: ${{ inputs.clean_build }}
-          CLEAN_CCACHE: ${{ inputs.clean_ccache }}
           CLEAN_OLD_ZIPS: "true"
           KEEP_ZIPS: "3"
           ENABLE_BBG: ${{ inputs.bbg }}
