@@ -7,6 +7,7 @@ source "$SCRIPT_DIR/config.sh"
 mkdir -p "$(dirname "$LOG")"
 exec > >(tee "$LOG") 2>&1
 source "$SCRIPT_DIR/scripts/lib.sh"
+source "$SCRIPT_DIR/scripts/deps.sh"
 source "$SCRIPT_DIR/scripts/cleanup.sh"
 source "$SCRIPT_DIR/scripts/toolchain.sh"
 source "$SCRIPT_DIR/scripts/ksu.sh"
@@ -19,6 +20,7 @@ source "$SCRIPT_DIR/scripts/package.sh"
 
 [ -d "$KERNEL_DIR" ] || die "KERNEL_DIR tidak ada: $KERNEL_DIR"
 
+install_deps
 cleanup_disk
 setup_toolchain
 setup_ksu
