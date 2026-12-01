@@ -5,11 +5,11 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Device
 DEVICE="sapphire"
 DEVICE_NFC="sapphiren"
-DEVICE_LABEL="Redmi Note 13 4G"
+DEVICE_LABEL="Redmi Note 13 4G NFC"
 ARCH="arm64"
 
 # Kernel
-KERNEL_NAME="LineageKernel"
+KERNEL_NAME="Oneeep-Xernel"
 DEFCONFIG="${DEFCONFIG:-sapphire_defconfig}"
 KERNEL_DIR="${KERNEL_DIR:-$ROOT/kernel}"
 OUT="$KERNEL_DIR/out"
@@ -49,6 +49,11 @@ LOG="$ROOT/build.log"
 JOBS="${JOBS:-$(nproc --all)}"
 BUILD_TARGETS="${BUILD_TARGETS:-Image.gz}"   # ZIP hanya berisi Image/Image.gz; dtbs & modul tidak dibangun
 DATE="$(TZ=Asia/Jakarta date +%Y%m%d-%H%M)"
+
+# Timestamp build kernel (tampil di "Linux version ... #1 SMP PREEMPT ...") pakai WIB
+export KBUILD_BUILD_TIMESTAMP="${KBUILD_BUILD_TIMESTAMP:-$(TZ=Asia/Jakarta LC_ALL=C date)}"
+export KBUILD_BUILD_USER="OneeePu"
+export KBUILD_BUILD_HOST="Ubuntu-24.06"
 
 # Cleanup controls
 CLEAN_BUILD="${CLEAN_BUILD:-false}"       # true: hapus output build lama sebelum compile
