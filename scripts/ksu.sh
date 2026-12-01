@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ===== KernelSU Next: GKI 2.0 / kernel 5.15 =====
 setup_ksu() {
-  local ref="${KSU_REF:-latest}"
+  local ref="${KSU_REF:-dev}"
 
   [ "${ENABLE_KSU:-true}" = "true" ] || {
     log "KernelSU Next: dimatikan"
@@ -15,7 +15,12 @@ setup_ksu() {
       ;;
   esac
 
-  log "Integrasi KernelSU Next untuk GKI 5.15 (ref: $ref)"
+  # SUSFS memakai branch KernelSU Next yang sudah memuat integrasi SUSFS.
+  if [ "${ENABLE_SUSFS:-false}" = "true" ] && [ "$ref" = "dev" ]; then
+    ref="dev_susfs"
+  fi
+
+  log "Integrasi KernelSU Next (ref: $ref)"
   cd "$KERNEL_DIR"
 
   if [ "$ref" = "latest" ] || [ "$ref" = "auto" ]; then
@@ -31,5 +36,5 @@ setup_ksu() {
     || die "Integrasi KernelSU Next gagal: Makefile driver tidak ditemukan"
 
   cd "$ROOT"
-  log "KernelSU Next source siap (GKI 5.15, ref: $ref)"
+  log "KernelSU Next source siap (ref: $ref)"
 }

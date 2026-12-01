@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ===== Config tambahan: KernelSU Next, BBG, Droidspaces, ThinLTO =====
+# ===== Config tambahan: KernelSU Next, SUSFS, BBG, Droidspaces, ThinLTO =====
 
 # Terapkan file fragment berisi CONFIG_X=y/n/m ke .config
 apply_fragment() {
@@ -49,6 +49,23 @@ apply_extra_config() {
     changed=1
   fi
 
+  # --- SUSFS ---
+  if [ "${ENABLE_SUSFS:-false}" = "true" ]; then
+    log "Config: SUSFS"
+    "$sc" --file "$cfg" -e KSU_SUSFS
+    local ksu_kc="$KERNEL_DIR/drivers/kernelsu/Kconfig" opt
+    [ -f "$ksu_kc" ] || ksu_kc="$KERNEL_DIR/common/drivers/kernelsu/Kconfig"
+    # Sub-opsi hanya diaktifkan jika memang dideklarasikan oleh Kconfig versi ini.
+    for opt in KSU_SUSFS_SUS_PATH KSU_SUSFS_SUS_MOUNT KSU_SUSFS_SUS_KSTAT \
+               KSU_SUSFS_TRY_UMOUNT KSU_SUSFS_SPOOF_UNAME KSU_SUSFS_OPEN_REDIRECT \
+               KSU_SUSFS_SUS_MAP; do
+      if grep -Eqs "^[[:space:]]*config[[:space:]]+${opt}([[:space:]]|$)" "$ksu_kc"; then
+        "$sc" --file "$cfg" -e "$opt"
+      fi
+    done
+    changed=1
+  fi
+
   # --- Baseband-guard ---
   if [ "$ENABLE_BBG" = "true" ]; then
     log "Config: Baseband-guard"
@@ -90,6 +107,11 @@ apply_extra_config() {
     grep -q '^CONFIG_KPROBES=y' "$cfg" || die "CONFIG_KPROBES tidak aktif; KernelSU Next memerlukannya"
     grep -q '^CONFIG_EXT4_FS=y' "$cfg" || die "CONFIG_EXT4_FS tidak aktif; KernelSU Next memerlukannya"
     log "KernelSU Next aktif sebagai built-in (GKI 5.15; KPROBES + EXT4_FS)"
+  fi
+
+  if [ "${ENABLE_SUSFS:-false}" = "true" ]; then
+    grep -q '^CONFIG_KSU_SUSFS=y' "$cfg" || die "CONFIG_KSU_SUSFS tidak aktif setelah olddefconfig"
+    log "SUSFS aktif"
   fi
 
   if [ "$ENABLE_BBG" = "true" ]; then
