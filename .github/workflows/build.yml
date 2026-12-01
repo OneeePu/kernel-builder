@@ -3,45 +3,40 @@ name: Build Kernel Sapphire
 on:
   workflow_dispatch:
     inputs:
+      # ── Sumber ──
       kernel_repo:
-        description: "Repo kernel"
+        description: "Sumber › Repo kernel"
         default: "OneeePu/kernel_xiaomi_sapphire"
       kernel_branch:
-        description: "Branch"
+        description: "Sumber › Branch"
         default: "lineage-23.2"
       defconfig:
-        description: "Defconfig"
+        description: "Sumber › Defconfig"
         type: choice
         default: "sapphire_defconfig"
         options:
           - sapphire_defconfig
           - custom
       defconfig_custom:
-        description: "Defconfig manual (dipakai jika pilih custom)"
+        description: "Sumber › Defconfig manual (jika pilih custom)"
         required: false
         default: ""
-      ksu:
-        description: "Integrasi KernelSU Next?"
+
+      # ── Fitur ──
+      susfs:
+        description: "Fitur › SUSFS (KernelSU Next dev_susfs)"
         type: boolean
         default: true
-      ksu_ref:
-        description: "Ref KernelSU Next (GKI 5.15: latest tagged version)"
-        type: choice
-        default: "latest"
-        options:
-          - latest
-          - stable
-          - dev
       bbg:
-        description: "Aktifkan Baseband-guard (BBG)?"
+        description: "Fitur › Baseband-guard (BBG)"
         type: boolean
         default: true
       droidspaces:
-        description: "Aktifkan Droidspaces?"
+        description: "Fitur › Droidspaces"
         type: boolean
         default: true
       droidspaces_mode:
-        description: "Mode Droidspaces"
+        description: "Fitur › Mode Droidspaces"
         type: choice
         default: "auto"
         options:
@@ -49,19 +44,21 @@ on:
           - gki
           - non-gki
       thinlto:
-        description: "Aktifkan ThinLTO?"
+        description: "Fitur › ThinLTO"
         type: boolean
         default: true
+
+      # ── Build & rilis ──
       clean_build:
-        description: "Bersihkan output build lama sebelum compile?"
+        description: "Build › Bersihkan output lama"
         type: boolean
         default: true
       clean_ccache:
-        description: "Kosongkan cache compiler? (build berikutnya lebih lambat)"
+        description: "Build › Kosongkan ccache (build berikut lebih lambat)"
         type: boolean
         default: false
       release:
-        description: "Upload ke GitHub Release?"
+        description: "Rilis › Upload ke GitHub Release"
         type: boolean
         default: true
 
@@ -77,8 +74,25 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 340
     steps:
-      - name: Checkout script
+      - name: Setup workspace
         uses: actions/checkout@v4
+
+      - name: Check space (Before Cleanup)
+        run: bash .github/scripts/check-space.sh
+
+      - name: Aggressive Cleanup
+        run: bash .github/scripts/aggressive-cleanup.sh
+
+      - name: Check space (After Cleanup)
+        run: bash .github/scripts/check-space.sh
+
+      - name: Setup Swap 14 GB
+        env:
+          SWAP_GB: "14"
+        run: bash .github/scripts/setup-swap.sh
+
+      - name: Tune Swap
+        run: bash .github/scripts/tune-swap.sh
 
       - name: Checkout source kernel
         uses: actions/checkout@v4
@@ -88,11 +102,6 @@ jobs:
           path: kernel
           fetch-depth: 1
           submodules: recursive
-
-      - name: Bebaskan ruang disk
-        run: |
-          chmod +x .github/scripts/cleanup-disk.sh
-          ./.github/scripts/cleanup-disk.sh
 
       - name: Install dependencies
         run: |
@@ -112,9 +121,10 @@ jobs:
       - name: Build kernel
         env:
           DEFCONFIG: ${{ inputs.defconfig == 'custom' && inputs.defconfig_custom || inputs.defconfig }}
-          ENABLE_KSU: ${{ inputs.ksu }}
+          ENABLE_KSU: "true"
           KSU_MODE: "builtin"
-          KSU_REF: ${{ inputs.ksu_ref }}
+          KSU_REF: "dev"
+          ENABLE_SUSFS: ${{ inputs.susfs }}
           ENABLE_THINLTO: ${{ inputs.thinlto }}
           CLEAN_BUILD: ${{ inputs.clean_build }}
           CLEAN_CCACHE: ${{ inputs.clean_ccache }}
