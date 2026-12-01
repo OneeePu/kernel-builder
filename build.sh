@@ -10,6 +10,7 @@ source "$SCRIPT_DIR/scripts/lib.sh"
 source "$SCRIPT_DIR/scripts/cleanup.sh"
 source "$SCRIPT_DIR/scripts/toolchain.sh"
 source "$SCRIPT_DIR/scripts/ksu.sh"
+source "$SCRIPT_DIR/scripts/susfs.sh"
 source "$SCRIPT_DIR/scripts/bbg.sh"
 source "$SCRIPT_DIR/scripts/droidspaces.sh"
 source "$SCRIPT_DIR/scripts/extra_config.sh"
@@ -21,6 +22,7 @@ source "$SCRIPT_DIR/scripts/package.sh"
 cleanup_disk
 setup_toolchain
 setup_ksu
+setup_susfs
 setup_bbg
 setup_droidspaces
 compile_kernel

@@ -16,6 +16,7 @@ OUT="$KERNEL_DIR/out"
 
 # Fitur tambahan (true/false)
 ENABLE_KSU="${ENABLE_KSU:-true}"
+ENABLE_SUSFS="${ENABLE_SUSFS:-true}"   # butuh KernelSU Next (branch dev_susfs)
 ENABLE_THINLTO="${ENABLE_THINLTO:-true}"
 
 ENABLE_BBG="${ENABLE_BBG:-true}"
@@ -29,9 +30,14 @@ DS_MODE="${DS_MODE:-auto}"   # auto | non-gki | gki
 DS_FRAGMENT="$ROOT/configs/droidspaces.config"
 
 # KernelSU Next untuk GKI 5.15 (GKI 2.0)
-KSU_REF="${KSU_REF:-latest}"       # latest | stable | dev | tag/commit
+KSU_REF="${KSU_REF:-dev}"          # default: dev (dengan SUSFS otomatis dev_susfs)
 KSU_SETUP_URL="https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/next/kernel/setup.sh"
 KSU_MODE="${KSU_MODE:-builtin}" # built-in; KSU requires KPROBES + EXT4_FS
+
+# SUSFS (kernel patch dari susfs4ksu; branch dipilih otomatis dari versi kernel)
+SUSFS_REPO="${SUSFS_REPO:-https://gitlab.com/simonpunk/susfs4ksu.git}"
+SUSFS_BRANCH="${SUSFS_BRANCH:-auto}"   # auto | nama branch susfs4ksu
+SUSFS_DIR="$ROOT/susfs4ksu"
 
 # Toolchain
 TC_DIR="$ROOT/toolchain"
