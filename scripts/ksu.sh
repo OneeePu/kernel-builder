@@ -1,27 +1,25 @@
 #!/usr/bin/env bash
 # ===== KernelSU Next: GKI 2.0 / kernel 5.15 =====
 # Cari branch KernelSU Next yang memuat SUSFS di remote.
+# Hanya nama yang dikenal yang dipakai (branch *test* dsb tidak dipilih otomatis).
+# Jika tidak ada, kembali ke "dev" dan SUSFS dipasang lewat patch (scripts/susfs.sh).
 resolve_ksu_susfs_ref() {
   local repo="${KSU_REPO:-https://github.com/KernelSU-Next/KernelSU-Next}" heads cand
   if [ -n "${KSU_SUSFS_REF:-}" ]; then
     echo "$KSU_SUSFS_REF"; return
   fi
-  heads="$(git ls-remote --heads "$repo" 2>/dev/null | sed 's|.*refs/heads/||')" \
-    || die "Gagal membaca daftar branch $repo"
-  [ -n "$heads" ] || die "Daftar branch kosong: $repo"
-  # Urutan prioritas: branch dev lebih dulu, lalu stable.
+  heads="$(git ls-remote --heads "$repo" 2>/dev/null | sed 's|.*refs/heads/||')" || heads=""
+  {
+    echo "Branch yang ada di $repo:"
+    echo "$heads" | sed 's/^/  - /'
+  } >&2
   for cand in dev_susfs dev-susfs next-susfs-dev susfs-dev next-susfs susfs; do
     if grep -qx "$cand" <<<"$heads"; then
       echo "$cand"; return
     fi
   done
-  cand="$(grep -i susfs <<<"$heads" | head -n1 || true)"
-  if [ -n "$cand" ]; then
-    echo "$cand"; return
-  fi
-  echo "Branch yang ada di $repo:" >&2
-  echo "$heads" | sed 's/^/  - /' >&2
-  die "Tidak ada branch SUSFS di $repo. Isi KSU_SUSFS_REF (branch/fork) atau matikan SUSFS"
+  echo "Tidak ada branch SUSFS yang dikenal; pakai 'dev' + patch SUSFS" >&2
+  echo "dev"
 }
 
 setup_ksu() {
@@ -59,14 +57,6 @@ setup_ksu() {
     || die "Integrasi KernelSU Next gagal: Kconfig driver tidak ditemukan"
   [ -e drivers/kernelsu/Makefile ] || [ -e common/drivers/kernelsu/Makefile ] \
     || die "Integrasi KernelSU Next gagal: Makefile driver tidak ditemukan"
-
-  # SUSFS: pastikan driver KSU yang diambil memang mendeklarasikan CONFIG_KSU_SUSFS.
-  if [ "${ENABLE_SUSFS:-false}" = "true" ]; then
-    local kc=drivers/kernelsu/Kconfig
-    [ -e "$kc" ] || kc=common/drivers/kernelsu/Kconfig
-    grep -Eqs '^[[:space:]]*config[[:space:]]+KSU_SUSFS([[:space:]]|$)' "$kc" \
-      || die "Branch KernelSU Next '$ref' tidak punya simbol KSU_SUSFS. Pakai branch SUSFS lain via KSU_SUSFS_REF"
-  fi
 
   cd "$ROOT"
   log "KernelSU Next source siap (ref: $ref)"

@@ -52,6 +52,29 @@ setup_susfs() {
     find . -name '*.rej' | head -n 20
     die "Patch SUSFS tidak cocok dengan source kernel ini (perlu penyesuaian manual)"
   fi
+
+  # Sisi KernelSU Next: jika branch yang dipakai belum punya SUSFS, patch dari susfs4ksu.
+  local kc="drivers/kernelsu/Kconfig" ksu_dir kpatch
+  [ -e "$kc" ] || kc="common/drivers/kernelsu/Kconfig"
+  if ! grep -Eqs '^[[:space:]]*config[[:space:]]+KSU_SUSFS([[:space:]]|$)' "$kc"; then
+    kpatch="$kp/10_enable_susfs_for_ksu.patch"
+    [ -f "$kpatch" ] || die "KernelSU Next tanpa SUSFS dan $(basename "$kpatch") tidak ada di susfs4ksu"
+    ksu_dir="$(readlink -f "$(dirname "$kc")")"
+    # Symlink drivers/kernelsu -> <repo>/kernel; patch dijalankan dari root repo KernelSU Next.
+    ksu_dir="$(cd "$ksu_dir/.." && pwd)"
+    cd "$ksu_dir"
+    if patch -p1 -N --dry-run -s < "$kpatch" >/dev/null 2>&1; then
+      patch -p1 -N -s < "$kpatch"
+      log "Patch SUSFS sisi KernelSU Next diterapkan: $(basename "$kpatch")"
+    else
+      warn "Dry-run patch KSU gagal:"
+      patch -p1 -N --dry-run < "$kpatch" || true
+      die "KernelSU Next ini tidak punya SUSFS dan patch susfs4ksu tidak cocok. Set KSU_SUSFS_REF ke branch/fork SUSFS, atau matikan SUSFS"
+    fi
+    cd "$KERNEL_DIR"
+    grep -Eqs '^[[:space:]]*config[[:space:]]+KSU_SUSFS([[:space:]]|$)' "$kc" \
+      || die "Setelah patch, simbol KSU_SUSFS tetap tidak ada di $kc"
+  fi
   cd "$ROOT"
   return 0
 }
