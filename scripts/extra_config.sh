@@ -84,20 +84,44 @@ apply_extra_config() {
     changed=1
   fi
 
-  # --- ThinLTO ---
-  if [ "$ENABLE_THINLTO" = "true" ]; then
-    if grep -q "LTO_CLANG_THIN" "$arch_kconfig" 2>/dev/null; then
-      log "Config: ThinLTO (LTO_CLANG_THIN)"
-      "$sc" --file "$cfg" -d LTO_NONE -d LTO_CLANG_FULL -e LTO_CLANG_THIN
+  # --- LTO (none | thin | full) ---
+  case "$LTO_MODE" in
+    thin)
+      if grep -q "LTO_CLANG_THIN" "$arch_kconfig" 2>/dev/null; then
+        log "Config: ThinLTO (LTO_CLANG_THIN)"
+        "$sc" --file "$cfg" -d LTO_NONE -d LTO_CLANG_FULL -e LTO_CLANG_THIN
+        changed=1
+      elif grep -q "config THINLTO" "$arch_kconfig" 2>/dev/null; then
+        log "Config: ThinLTO (LTO_CLANG + THINLTO)"
+        "$sc" --file "$cfg" -e LTO_CLANG -e THINLTO
+        changed=1
+      else
+        warn "Kernel ini tidak punya opsi ThinLTO di arch/Kconfig, dilewati"
+      fi
+      ;;
+    full)
+      if grep -q "LTO_CLANG_FULL" "$arch_kconfig" 2>/dev/null; then
+        log "Config: Full LTO (LTO_CLANG_FULL)"
+        "$sc" --file "$cfg" -d LTO_NONE -d LTO_CLANG_THIN -e LTO_CLANG_FULL
+        changed=1
+      elif grep -q "config LTO_CLANG" "$arch_kconfig" 2>/dev/null; then
+        log "Config: Full LTO (LTO_CLANG, THINLTO dimatikan)"
+        "$sc" --file "$cfg" -e LTO_CLANG -d THINLTO
+        changed=1
+      else
+        warn "Kernel ini tidak punya opsi LTO Clang di arch/Kconfig, dilewati"
+      fi
+      ;;
+    none)
+      log "Config: LTO dimatikan"
+      if grep -q "LTO_NONE" "$arch_kconfig" 2>/dev/null; then
+        "$sc" --file "$cfg" -e LTO_NONE -d LTO_CLANG_THIN -d LTO_CLANG_FULL
+      else
+        "$sc" --file "$cfg" -d LTO_CLANG -d THINLTO
+      fi
       changed=1
-    elif grep -q "config THINLTO" "$arch_kconfig" 2>/dev/null; then
-      log "Config: ThinLTO (LTO_CLANG + THINLTO)"
-      "$sc" --file "$cfg" -e LTO_CLANG -e THINLTO
-      changed=1
-    else
-      warn "Kernel ini tidak punya opsi ThinLTO di arch/Kconfig, dilewati"
-    fi
-  fi
+      ;;
+  esac
 
   [ "$changed" = 1 ] && make "${MAKE_ARGS[@]}" olddefconfig
 
@@ -133,11 +157,28 @@ apply_extra_config() {
     fi
   fi
 
-  if [ "$ENABLE_THINLTO" = "true" ]; then
-    if grep -qE "^CONFIG_(THINLTO|LTO_CLANG_THIN)=y" "$cfg"; then
-      log "ThinLTO aktif"
-    else
-      warn "ThinLTO TIDAK aktif (opsi ditolak Kconfig). Build lanjut tanpa ThinLTO"
-    fi
-  fi
+  case "$LTO_MODE" in
+    thin)
+      if grep -qE "^CONFIG_(THINLTO|LTO_CLANG_THIN)=y" "$cfg"; then
+        log "ThinLTO aktif"
+      else
+        warn "ThinLTO TIDAK aktif (opsi ditolak Kconfig). Build lanjut tanpa ThinLTO"
+      fi
+      ;;
+    full)
+      if grep -qE "^CONFIG_LTO_CLANG_FULL=y" "$cfg" \
+         || { grep -q "^CONFIG_LTO_CLANG=y" "$cfg" && ! grep -q "^CONFIG_THINLTO=y" "$cfg"; }; then
+        log "Full LTO aktif"
+      else
+        warn "Full LTO TIDAK aktif (opsi ditolak Kconfig). Build lanjut tanpa Full LTO"
+      fi
+      ;;
+    none)
+      if grep -qE "^CONFIG_(LTO_CLANG_THIN|LTO_CLANG_FULL|THINLTO)=y" "$cfg"; then
+        warn "LTO masih aktif padahal dimatikan"
+      else
+        log "LTO nonaktif"
+      fi
+      ;;
+  esac
 }
