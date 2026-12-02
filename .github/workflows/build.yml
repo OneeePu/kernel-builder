@@ -43,10 +43,14 @@ on:
           - auto
           - gki
           - non-gki
-      thinlto:
-        description: "Fitur › ThinLTO"
-        type: boolean
-        default: true
+      lto:
+        description: "Fitur › LTO"
+        type: choice
+        default: "thin"
+        options:
+          - thin
+          - full
+          - none
 
       # ── Build & rilis ──
       clean_build:
@@ -106,7 +110,7 @@ jobs:
           KSU_MODE: "builtin"
           KSU_REF: "dev"
           ENABLE_SUSFS: ${{ inputs.susfs }}
-          ENABLE_THINLTO: ${{ inputs.thinlto }}
+          LTO_MODE: ${{ inputs.lto }}
           CLEAN_BUILD: ${{ inputs.clean_build }}
           CLEAN_OLD_ZIPS: "true"
           KEEP_ZIPS: "3"
