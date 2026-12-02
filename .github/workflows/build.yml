@@ -6,15 +6,7 @@ on:
       # ── Sumber ──
       kernel_repo:
         description: "Sumber › Repo kernel"
-        type: choice
         default: "OneeePu/kernel_xiaomi_sapphire"
-        options:
-          - OneeePu/kernel_xiaomi_sapphire
-          - custom
-      kernel_repo_custom:
-        description: "Sumber › Repo kernel manual (jika pilih custom, format: owner/repo)"
-        required: false
-        default: ""
       kernel_branch:
         description: "Sumber › Branch"
         default: "lineage-23.2"
@@ -105,7 +97,7 @@ jobs:
       - name: Checkout source kernel
         uses: actions/checkout@v4
         with:
-          repository: ${{ inputs.kernel_repo == 'custom' && inputs.kernel_repo_custom || inputs.kernel_repo }}
+          repository: ${{ inputs.kernel_repo }}
           ref: ${{ inputs.kernel_branch }}
           path: kernel
           fetch-depth: 1
@@ -159,3 +151,4 @@ jobs:
           tag_name: sapphire-${{ github.run_number }}
           name: Kernel Sapphire #${{ github.run_number }}
           files: out_zip/*.zip
+          
