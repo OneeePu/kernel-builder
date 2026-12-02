@@ -5,10 +5,8 @@ on:
     inputs:
       # ── Sumber ──
       kernel_repo:
-        description: "📦 Repo Kernel (isi manual)"
-        default: "https://github.com/OneeePu/kernel_xiaomi_sapphire"
-        required: true
-        type: string
+        description: "Sumber › Repo kernel"
+        default: "OneeePu/kernel_xiaomi_sapphire"
       kernel_branch:
         description: "Sumber › Branch"
         default: "lineage-23.2"
