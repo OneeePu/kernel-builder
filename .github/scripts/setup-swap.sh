@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Buat swapfile berukuran SWAP_GB (default 14) di root filesystem.
-# Link ThinLTO butuh memori besar, jadi swap lama diganti dengan yang baru.
+# Link ThinLTO/Full LTO butuh memori besar, jadi swap lama diganti dengan yang baru.
 set -Eeuo pipefail
 
 SWAP_GB="${SWAP_GB:-14}"

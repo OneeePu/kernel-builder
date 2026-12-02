@@ -31,7 +31,7 @@ if command -v docker >/dev/null 2>&1; then
 fi
 sudo apt-get clean || true
 
-# Swap: link ThinLTO butuh memori besar. Jangan matikan swap; tambah jika kurang.
+# Swap: link ThinLTO/Full LTO butuh memori besar. Jangan matikan swap; tambah jika kurang.
 log "Memori sebelum: $(free -m | awk '/^Mem:/{print $2" MB RAM"}'), $(free -m | awk '/^Swap:/{print $2" MB swap"}')"
 SWAP_MB="$(free -m | awk '/^Swap:/{print $2}')"
 if [[ "${SWAP_MB:-0}" -lt 8000 ]]; then
