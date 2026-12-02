@@ -65,8 +65,8 @@ DATE="$(TZ=Asia/Jakarta date +%Y%m%d-%H%M)"
 
 # Timestamp build kernel (tampil di "Linux version ... #1 SMP PREEMPT ...") pakai WIB
 export KBUILD_BUILD_TIMESTAMP="${KBUILD_BUILD_TIMESTAMP:-$(TZ=Asia/Jakarta LC_ALL=C date)}"
-export KBUILD_BUILD_USER="OneeePu"
-export KBUILD_BUILD_HOST="Ubuntu-24.06"
+export KBUILD_BUILD_USER="Bool-X-sapphiren 🇲🇨"
+export KBUILD_BUILD_HOST="Ubuntu-26.04"
 
 # Cleanup controls
 CLEAN_BUILD="${CLEAN_BUILD:-false}"       # true: hapus output build lama sebelum compile
