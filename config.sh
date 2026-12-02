@@ -17,7 +17,12 @@ OUT="$KERNEL_DIR/out"
 # Fitur tambahan (true/false)
 ENABLE_KSU="${ENABLE_KSU:-true}"
 ENABLE_SUSFS="${ENABLE_SUSFS:-true}"   # KernelSU Next fork pershoot @ dev-susfs
-ENABLE_THINLTO="${ENABLE_THINLTO:-true}"
+# LTO: none | thin | full  (ENABLE_THINLTO=true tetap didukung sebagai alias lama -> thin)
+LTO_MODE="${LTO_MODE:-}"
+if [ -z "$LTO_MODE" ]; then
+  [ "${ENABLE_THINLTO:-true}" = "true" ] && LTO_MODE="thin" || LTO_MODE="none"
+fi
+case "$LTO_MODE" in none|thin|full) ;; *) echo "LTO_MODE tidak valid: $LTO_MODE (none|thin|full)" >&2; exit 1 ;; esac
 
 ENABLE_BBG="${ENABLE_BBG:-true}"
 ENABLE_DROIDSPACES="${ENABLE_DROIDSPACES:-true}"
